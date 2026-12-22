@@ -1,0 +1,285 @@
+---
+import Layout from "../layouts/Kotoba_Layout.astro";
+import "../styles/Scss/Kotoba_Gambit.scss";
+import LogoContent from "../components/LogoContent.astro";
+
+const phases = [
+  {
+    kanji: "序盤",
+    name: "Opening",
+    focus: "Ask and answer questions.",
+    drill: "Common questions. Simple vocabulary.",
+    lecture: "The three writing systems.",
+    note: "Skippable later — higher levels jump straight in.",
+  },
+  {
+    kanji: "中盤",
+    name: "Middlegame",
+    focus: "State opinions. Agree, disagree.",
+    drill: "Largest word bank: common  words and expressions",
+    lecture: "SOV syntax and particles.",
+    note: "The biggest board. Most of the work happens here.",
+  },
+  {
+    kanji: "終盤",
+    name: "Endgame",
+    focus: "Higher-level opinions, reactions and Observations.",
+    drill: "Build your own sentences — from expectation, prior use, assumption.",
+    lecture: "Politeness levels.",
+    note: "Establish the interaction ground state, then converse!",
+  },
+];
+---
+
+<Layout title="Kotoba Gambit | Learn Japanese through conversation">
+
+  <div id="scroll-driver"></div>
+
+  <header>
+    <LogoContent
+      Picture="/Pictures/24_btwbilde2.JPEG"
+      h1="Daniel_Junior"
+      subtitle="PROJECTS"
+      link="/"
+    />
+  </header>
+
+  <main>
+
+    <!-- Station 0: Introduction -->
+    <section class="panel active" id="station-sky">
+      <div class="card">
+      <div class = "Hero-logo">
+        <div class="seal" aria-hidden="true">言</div>
+        <h1>Kotoba Gambit</h1>
+        <div class="seal" aria-hidden="true">言</div>
+      </div>
+
+        <ul class="bullets">
+          <li>Cooperative, turn-based Japanese.</li>
+          <li>You and the partner raise one shared score.</li>
+          <li>You produce every sentence yourself, from turn one.</li>
+          <li>Three phases: Opening, Middlegame, Endgame. Every conversation follows them.</li>
+          <li>Support fades. Early moves are on screen. Later, you recall them.</li>
+        </ul>
+
+        <small>
+          You do not need to know chess. The names are borrowed because
+          chess names the same three phases a conversation has.
+        </small>
+      </div>
+    </section>
+
+    <!-- Station 1: Three learning phases -->
+    <section class="panel" id="station-phases">
+      <div class="card2">
+        <h2>Three phases.  </h2>
+
+        <p class="lead">
+          Each phase has a <em>focus</em>, a <em>drill</em>, and a short
+          <em>lecture</em> before you start.
+        </p>
+
+        <div class="phases">
+          {phases.map((p) => (
+            <article>
+              <b>{p.kanji}</b>
+              <i>{p.name}</i>
+              <ul class="phase-list">
+                <li><strong>Focus.</strong> {p.focus}</li>
+                <li><strong>Drill.</strong> {p.drill}</li>
+                <li><strong>Lecture.</strong> {p.lecture}</li>
+              </ul>
+              <span class="phase-note">{p.note}</span>
+            </article>
+          ))}
+        </div>
+
+        <small>
+          The goal is to construct your japanese through Active recall
+        </small>
+      </div>
+    </section>
+
+    <!-- Station 2: Entry to Board I -->
+    <section class="panel" id="station-board">
+      <div class="card">
+        <div class="seal" aria-hidden="true">始</div>
+
+        <h2>Your first conversation</h2>
+
+        <ul class="bullets">
+          <li>Say it your own way.</li>
+          <li>Predict the reply.</li>
+          <li>Get it wrong sometimes. That is the point.</li>
+        </ul>
+
+        <p>
+          <strong>Lecture first:</strong> the three writing systems.
+          Then you start.
+        </p>
+
+        <button
+          id="start-board1"
+          class="cta"
+          type="button"
+        >
+          Enter Board I
+        </button>
+
+        <small>
+          Opening — full support. Every allowed move is on screen.
+        </small>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================
+       BOARD I GAME INTERFACE
+       =================================================== -->
+
+  <section
+    id="board1-game"
+    class="board1-overlay"
+    aria-labelledby="board1-title"
+    hidden
+  >
+
+    <div class="board1-shell">
+
+      <div class="board1-header">
+
+        <div>
+          <span class="board1-eyebrow">序盤 · OPENING</span>
+          <h2 id="board1-title">Your first encounter</h2>
+          <p>Ask, answer, predict.</p>
+        </div>
+
+        <button
+          id="close-board1"
+          class="board1-close"
+          type="button"
+          aria-label="Exit Board I"
+        >
+          ×
+        </button>
+
+      </div>
+
+      <div class="board1-support">
+        <span class="note-label">SUPPORT</span>
+        <span id="board1-support-text">
+          Full — every allowed move is visible
+        </span>
+      </div>
+
+      <div class="board1-progress">
+        <div class="progress-label">
+          <span id="board1-progress-text">Move 1 of 5</span>
+          <span id="board1-progress-percent">20%</span>
+        </div>
+
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-label="Board I progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="20"
+          id="board1-progress"
+        >
+          <div id="board1-progress-fill"></div>
+        </div>
+      </div>
+
+      <div
+        id="board1-log"
+        class="board1-log"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+      >
+      </div>
+
+      <aside class="board1-language-note">
+        <span class="note-label">PATTERN TO NOTICE</span>
+
+        <h3 id="board1-note-title"></h3>
+
+        <p id="board1-note-text"></p>
+      </aside>
+
+      <aside class="board1-expectation">
+        <span class="note-label">WHAT DO YOU EXPECT BACK?</span>
+        <p id="board1-expectation-text">
+          Guess the reply before you submit. Wrong is fine.
+        </p>
+      </aside>
+
+      <form id="board1-form">
+
+        <div class="board1-builder-header">
+          <h3>Your move</h3>
+
+          <span class="board1-helper">
+            Build it, then predict their reply
+          </span>
+        </div>
+
+        <div id="board1-builder"></div>
+
+        <div class="board1-preview">
+          <span class="note-label">YOUR SENTENCE</span>
+
+          <p id="board1-preview" lang="ja">
+            <span lang="en">Your sentence will appear here.</span>
+          </p>
+        </div>
+
+        <button
+          id="board1-submit"
+          class="board1-submit"
+          type="submit"
+          disabled
+        >
+          Make your move
+        </button>
+
+      </form>
+
+      <section
+        id="board1-complete"
+        class="board1-complete"
+        hidden
+      >
+        <div class="seal" aria-hidden="true">完</div>
+
+        <h2>Opening complete.</h2>
+
+        <ul class="bullets">
+          <li>You greeted, introduced yourself, and asked a real question.</li>
+          <li>Next time, the moves are not all on screen.</li>
+          <li>That fade is the curriculum.</li>
+        </ul>
+
+        <button
+          id="board1-restart"
+          class="board1-submit"
+          type="button"
+        >
+          Play again
+        </button>
+      </section>
+
+    </div>
+
+  </section>
+
+</Layout>
+
+<script>
+  import { mountBoard1 } from "../scripts/kotoba/board1.js";
+
+  mountBoard1();
+</script>

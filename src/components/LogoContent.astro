@@ -1,0 +1,29 @@
+---
+interface Props {
+  Picture: string;
+  h1: string;
+  subtitle: string;
+  link: string;
+  width?: number;      // NEW
+  height?: number;     // NEW
+}
+
+const { Picture, h1, subtitle, link, width = 774, height = 1334 } = Astro.props;
+---
+
+<a href={link} class="logo-link">
+  <div class="logo_content">
+    <img
+      src={Picture}
+      alt={h1}
+      width={width}
+      height={height}
+      loading="eager"
+      decoding="async"
+    />
+    <div class="brand-text">
+      <h1>{h1}</h1>
+      <span class="subtitle">{subtitle}</span>
+    </div>
+  </div>
+</a>
