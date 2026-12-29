@@ -1,15 +1,20 @@
 import * as THREE from 'three';
 
+import { createArena } from "./Kotoba_Arenas/arena.js";
+
+
 // §1 RENDERER, SCENE, CAMERA ─────────────────────────────
 const isMobile = matchMedia('(max-width:768px)').matches;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const canvas = document.getElementById("Kotoba_bg");
+
 
 if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error(
     "Kotoba Gambit: canvas#Kotoba_bg was not found."
   );
 }
+
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -34,12 +39,31 @@ float s=max(dot(d,normalize(vec3(-.35,.28,-1.))),0.);
 return c+vec3(1.,.85,.7)*(pow(s,24.)*.35+pow(s,400.)*1.5);}`;
 const VW = `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 
+// Lighting: directional sun + ambient fill
+const ambient = new THREE.HemisphereLight(
+  0xffead9,
+  0x292438,
+  1.4
+);
+
+scene.add(ambient);
+
+const keyLight = new THREE.DirectionalLight(
+  0xffdfc0,
+  2
+);
+
+keyLight.position.set(-10, 18, -2);
+keyLight.target.position.set(0, 0, -14);
+
+scene.add(keyLight, keyLight.target);
 
 // §2 STATIONS (same idea as your universe: scroll picks camera pose) ──
 const STATIONS = [
   { pos: V(0, 10, 96),   look: V(0, 10, -260) }, // sky, Fuji, torii
   { pos: V(6, 6, 34),    look: V(-2, -1, -6) },  // skimming the pond
   { pos: V(0, 13.5, -13), look: V(0, -2, -14) }, // looking down: koi over the board
+  { pos: V(0, 9, 7),   look: V(0, 0.9, -14)  }   // looking down: board only
 ];
 const camPos = STATIONS[0].pos.clone(), camLook = STATIONS[0].look.clone();
 const tPos = camPos.clone(), tLook = camLook.clone();
@@ -170,6 +194,8 @@ col=mix(col,vec3(.96,.5,.7),(1.-smoothstep(0.,.4,d))*.45);gl_FragColor=vec4(col,
   PU, { transparent: true, depthWrite: false }));
 petals.frustumCulled = false; petals.renderOrder = 2; scene.add(petals);
 
+const arena = createArena(scene);
+
 // §8 SCROLL → CAMERA TARGET + PANEL SYNC ────────────────────
 const panels = [...document.querySelectorAll('.panel')];
 let active = 0;
@@ -195,10 +221,15 @@ addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.
 // §9 LOOP + RESIZE ──────────────────────────────────────────
 const clock = new THREE.Clock();
 function animate() {
+
   requestAnimationFrame(animate);
+
   const dt = Math.min(clock.getDelta(), .1);
+
   U.uTime.value += dt * (calm ? .25 : 1);
+
   const T = U.uTime.value;
+
   camPos.lerp(tPos, 1 - Math.exp(-3 * dt));
   camLook.lerp(tLook, 1 - Math.exp(-7 * dt));
   camera.position.set(camPos.x + mx * 1.5, camPos.y - my * .8, camPos.z);
@@ -212,7 +243,51 @@ function animate() {
     k.g.rotation.y = Math.atan2(-dz, dx);
   });
   renderer.render(scene, camera);
+
+
+  // Update arena characters
+  arena.update(dt, T);
+
+  camera.position.set(
+    camPos.x + mx * 1.5,
+    camPos.y - my * 0.8,
+    camPos.z
+  );
+
+  camera.lookAt(
+    camLook.x + mx * 3,
+    camLook.y,
+    camLook.z
+  );
+
+  sky.position.copy(camera.position);
+
+  clouds.forEach(c => {
+    c.position.x += c.userData.v * dt * 2;
+
+    if (c.position.x > 330) {
+      c.position.x = -330;
+    }
+  });
+
+  koi.forEach(k => {
+    const a = k.ph + T * k.s;
+
+    const dx = -k.rx * Math.sin(a);
+    const dz = k.rz * Math.cos(a);
+
+    k.g.position.set(
+      k.cx + k.rx * Math.cos(a),
+      k.y + Math.sin(T + k.ph) * 0.15,
+      k.cz + k.rz * Math.sin(a)
+    );
+
+    k.g.rotation.y = Math.atan2(-dz, dx);
+  });
+
+  renderer.render(scene, camera);
 }
+
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
