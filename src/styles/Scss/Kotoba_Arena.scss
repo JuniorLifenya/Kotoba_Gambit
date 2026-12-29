@@ -1,69 +1,506 @@
-// Turns the Board I popup into a battle screen. Same HTML, same IDs.
-.arena-hud { display: none; }
-
-body.arena-on {
-  .panel,
-  header { visibility: hidden; }
+// ======================================================
+// KOTOBA GAMBIT — POKEMON-STYLE BATTLE INTERFACE
+// ======================================================
 
 .arena-hud {
   display: none;
-
-  span,
-  time {
-    white-space: nowrap;
-  }
-
-  time {
-    font-variant-numeric: tabular-nums;
-    min-width: 48px;
-    text-align: right;
-  }
-
-  .arena-hud-track {
-    flex: 1;
-    min-width: 60px;
-  }
 }
 
+body.arena-on {
+
+  .panel,
+  header {
+    visibility: hidden;
+  }
+
+  // -----------------------------------------------
+  // FULLSCREEN ARENA OVERLAY
+  // -----------------------------------------------
+
   .board1-overlay {
-    place-items: end center;
-    padding: 12px;
-    background: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: block;
+
+    padding: 0;
+    overflow: hidden;
+
+    background: transparent;
+
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+
+    pointer-events: none;
   }
 
-  // Dialog box: conversation on the left, your moves on the right
-  .board1-shell {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    align-content: start;
-    column-gap: 20px;
-    width: min(1100px, 100%);
-    max-height: 44dvh;
-    padding: 16px 20px;
-    border: 3px solid #1d1a2b;
 
-    > * { grid-column: 1; margin: 0 0 10px; }
-    > form,
-    > .board1-complete { grid-column: 2; grid-row: 1 / span 6; }
-  }
+  // -----------------------------------------------
+  // TOP CHEMISTRY METER
+  // -----------------------------------------------
 
-  .board1-header h2 { font-size: 1.15rem; }
-  .board1-header p { display: none; }
-  .board1-log { max-height: 16dvh; min-height: 70px; }
+  .arena-hud {
+    display: flex;
 
-  @media (max-width: 768px) {
-    .board1-shell {
-      display: flex;
-      flex-direction: column;
-      max-height: 46dvh;
+    align-items: center;
+    gap: 14px;
 
-      > * { flex-shrink: 0; }
-      > .board1-header { order: -3; }
-      > .board1-log { order: -2; }
-      > form,
-      > .board1-complete { order: -1; }
+    position: fixed;
+
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+
+    z-index: 10002;
+
+    width: min(360px, 88vw);
+
+    padding: 10px 16px;
+
+    background: rgba(#16213e, 0.88);
+
+    color: #fffaf4;
+
+    border: 1px solid rgba(#fffaf4, 0.35);
+    border-radius: 8px;
+
+    box-shadow: 0 5px 18px rgba(#000, 0.2);
+
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+
+    pointer-events: auto;
+
+    span,
+    time {
+      white-space: nowrap;
+    }
+
+    time {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .arena-hud-track {
+      flex: 1;
+
+      min-width: 65px;
+      height: 9px;
+
+      overflow: hidden;
+
+      background: rgba(#fff, 0.18);
+
+      border-radius: 20px;
+    }
+
+    #arena-chemistry-fill {
+      display: block;
+
+      height: 100%;
+      width: 50%;
+
+      background: #d8402a;
+
+      border-radius: inherit;
+
+      transition: width 0.4s ease;
     }
   }
+
+
+  // -----------------------------------------------
+  // FLOATING DIALOGUE BUBBLE
+  // -----------------------------------------------
+
+  .arena-dialogue-bubble {
+    position: fixed;
+
+    z-index: 10003;
+
+    transform: translate(-50%, -100%);
+
+    width: max-content;
+    max-width: min(320px, 82vw);
+
+    padding: 11px 16px;
+
+    background: #fbf6ee;
+
+    color: #1d1a2b;
+
+    border: 3px solid #d8402a;
+
+    border-radius: 14px 14px 14px 2px;
+
+    box-shadow: 4px 5px 0 rgba(#000, 0.18);
+
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+
+    text-align: center;
+
+    pointer-events: none;
+
+    span {
+      display: block;
+    }
+
+    small {
+      display: block;
+
+      margin-top: 4px;
+
+      color: #5d5771;
+
+      font-size: 0.78rem;
+    }
+  }
+
+
+  // -----------------------------------------------
+  // BOTTOM INTERACTION PANEL
+  // Inspired by your #ui prototype
+  // -----------------------------------------------
+
+  .board1-shell {
+
+    position: fixed;
+
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+
+    transform: translateX(-50%);
+
+    display: flex;
+
+    flex-direction: column;
+    align-items: center;
+
+    gap: 10px;
+
+    width: min(760px, 94vw);
+
+    max-height: 46dvh;
+
+    overflow-y: auto;
+
+    padding: 16px;
+
+    background: rgba(#fbf6ee, 0.97);
+
+    color: #1d1a2b;
+
+    border: 3px solid #1d1a2b;
+
+    border-radius: 12px;
+
+    box-shadow:
+      5px 6px 0 rgba(#000, 0.25),
+      0 8px 28px rgba(#000, 0.2);
+
+    text-align: center;
+
+    pointer-events: auto;
+
+    // Important: remove all old battle-sheet geometry.
+    grid-template-columns: none;
+    align-content: normal;
+
+    // Remove the old large-card dimensions.
+    max-width: 760px;
+    height: auto;
+
+    // Make all direct elements behave as panel sections.
+    > * {
+      grid-column: auto;
+      grid-row: auto;
+
+      width: 100%;
+
+      margin: 0;
+    }
+  }
+
+
+  // -----------------------------------------------
+  // COMPACT HEADER
+  // -----------------------------------------------
+
+  .board1-header {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    width: 100%;
+
+    margin: 0;
+
+    text-align: left;
+
+    h2 {
+      color: #16213e;
+
+      font-size: 1.05rem;
+
+      margin: 0;
+    }
+
+    p {
+      display: none;
+    }
+  }
+
+  .board1-eyebrow {
+    font-size: 0.68rem;
+
+    color: #5d5771;
+
+    letter-spacing: 0.12em;
+
+    margin-bottom: 3px;
+  }
+
+  .board1-close {
+    width: 34px;
+    height: 34px;
+
+    border-radius: 50%;
+
+    flex-shrink: 0;
+  }
+
+
+  // -----------------------------------------------
+  // REMOVE OLD TEACHING SHEET ELEMENTS
+  // -----------------------------------------------
+
+  .board1-support,
+  .board1-language-note,
+  .board1-expectation {
+    display: none !important;
+  }
+
+  // Preserve the dialogue history for accessibility,
+  // but show dialogue in the floating bubble.
+  .board1-log {
+    position: absolute !important;
+
+    width: 1px !important;
+    height: 1px !important;
+
+    padding: 0 !important;
+    margin: -1px !important;
+
+    overflow: hidden !important;
+
+    clip: rect(0, 0, 0, 0) !important;
+
+    white-space: nowrap !important;
+
+    border: 0 !important;
+  }
+
+
+  // -----------------------------------------------
+  // COMPACT PROGRESS
+  // -----------------------------------------------
+
+  .board1-progress {
+    width: 100%;
+
+    margin: 0;
+  }
+
+  .progress-label {
+    font-size: 0.68rem;
+
+    margin-bottom: 4px;
+  }
+
+  .progress-track {
+    height: 4px;
+  }
+
+
+  // -----------------------------------------------
+  // WORD INVENTORY
+  // -----------------------------------------------
+
+  #board1-form {
+
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 10px;
+
+  }
+
+  .board1-builder-header {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 3px;
+
+    margin: 0;
+
+    h3 {
+      color: #16213e;
+      font-size: 1.1rem;
+    }
+
+  }
+
+  .board1-helper {
+    font-size: 0.75rem;
+  }
+
+  .board1-instruction {
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+  }
+
+  .board1-frame {
+    margin-bottom: 8px;
+  }
+
+  .board1-token-tray {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    justify-content: center;
+
+    gap: 8px;
+
+  }
+
+  .board1-word-token {
+
+    min-width: 90px;
+
+    padding: 9px 13px;
+
+    border-radius: 8px;
+
+  }
+
+
+  // -----------------------------------------------
+  // SENTENCE PREVIEW — THE "SAY" AREA
+  // -----------------------------------------------
+
+  .board1-preview {
+
+    width: 100%;
+
+    margin: 0;
+
+    padding: 9px 12px;
+
+    background: rgba(#d8402a, 0.035);
+
+    border: 1px dashed rgba(#d8402a, 0.45);
+
+    border-radius: 7px;
+
+    p {
+      font-size: 1.3rem;
+      margin-top: 3px;
+    }
+
+  }
+
+
+  // -----------------------------------------------
+  // ACTION BUTTON
+  // -----------------------------------------------
+
+  .board1-submit {
+
+    width: 100%;
+
+    max-width: 280px;
+
+    padding: 10px 18px;
+
+    border-radius: 7px;
+
+    background: #d8402a;
+
+    &:hover:not(:disabled) {
+      background: #b32f20;
+    }
+
+  }
+
+
+  // -----------------------------------------------
+  // COMPLETION
+  // -----------------------------------------------
+
+  .board1-complete {
+
+    width: 100%;
+
+    text-align: center;
+
+    padding: 12px;
+
+    h2 {
+      color: #16213e;
+    }
+
+  }
+
+
+  // -----------------------------------------------
+  // MOBILE
+  // -----------------------------------------------
+
+  @media (max-width: 768px) {
+
+    .board1-shell {
+
+      width: 94vw;
+
+      max-height: 48dvh;
+
+      padding: 12px;
+
+      gap: 8px;
+
+    }
+
+    .board1-token-tray {
+
+      display: grid;
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .board1-word-token {
+      min-width: 0;
+    }
+
+    .arena-hud {
+      top: calc(12px + env(safe-area-inset-top, 0px));
+    }
+
+  }
+
 }

@@ -123,12 +123,13 @@ header {
       h1 {
         font-family: 'Courier New', monospace;
         font-weight: 900;
-        color: $dark-green;
+        color: rgb(211, 14, 0);
         font-size: 1.21rem;
         margin-bottom: 0;
+        
 
         &:hover {
-          color: dark-red;
+          color: cyan;
           transform: scale(1.1);
           transition: transform .2s ease-in, text-shadow .2s ease-in;
         }
@@ -137,7 +138,7 @@ header {
       .subtitle {
         font-size: 0.7rem;
         letter-spacing: 2px;
-        color: $muted;
+        color: whitesmoke;
       }
     }
   }
@@ -245,6 +246,8 @@ canvas#Kotoba_bg {
   width: 100%;
   height: 100%;
   display: block;
+  z-index: 0;
+  pointer-events: none;
 }
 
 // One screen per camera segment, plus one: 3 stations = 400vh
@@ -560,60 +563,6 @@ body.game-active {
 // =====================================================
 // GAME OVERLAY
 // =====================================================
-
-.board1-overlay {
-  position: fixed;
-  inset: 0;
-
-  z-index: 10000;
-
-  display: grid;
-  place-items: center;
-
-  padding: clamp(12px, 3vw, 32px);
-
-  background:
-    linear-gradient(
-      135deg,
-      rgba($opening-blue, 0.88),
-      rgba($dark-green, 0.82)
-    );
-
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-
-  overflow-y: auto;
-}
-
-.board1-overlay[hidden],
-.board1-overlay [hidden] {
-  display: none !important;
-}
-
-
-// =====================================================
-// MAIN GAME PANEL
-// =====================================================
-
-.board1-shell {
-  width: min(940px, 100%);
-
-  max-height: calc(100dvh - 40px);
-
-  overflow-y: auto;
-
-  padding: clamp(20px, 4vw, 38px);
-
-  background: $opening-washi;
-
-  border: 2px solid rgba($opening-accent, 0.5);
-
-  border-radius: 12px;
-
-  box-shadow:
-    12px 12px 0 rgba(0, 0, 0, 0.25),
-    0 0 35px rgba($opening-accent, 0.12);
-}
 
 
 // =====================================================
@@ -1241,4 +1190,178 @@ header {
 
 .board1-overlay {
   z-index: 10000;
+}
+
+// ======================================================
+// ARENA MODE — FULL SCREEN ENVIRONMENT
+// ======================================================
+
+body.arena-on {
+
+  overflow: hidden;
+
+  // Hide the original website navigation.
+  header {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  // Hide all introductory station content.
+  .panel {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  // --------------------------------------------------
+  // BOARD INTERFACE
+  // --------------------------------------------------
+
+  #board1-game {
+    display: block !important;
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 10000;
+
+    padding: 0;
+
+    background: transparent !important;
+
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+
+    overflow: hidden;
+
+    pointer-events: none;
+  }
+
+  // --------------------------------------------------
+  // BOTTOM CONVERSATION PANEL
+  // --------------------------------------------------
+
+  #board1-game .board1-shell {
+
+    display: flex;
+
+    position: fixed;
+
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+
+    transform: translateX(-50%);
+
+    width: min(760px, 94vw);
+    max-height: 46dvh;
+
+    overflow-y: auto;
+
+    padding: 16px;
+
+    margin: 0;
+
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 10px;
+
+    background: rgba(251, 246, 238, 0.97) !important;
+
+    color: $sumi;
+
+    border: 3px solid $sumi;
+    border-radius: 12px;
+
+    box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.25);
+
+    pointer-events: auto;
+  }
+
+  // The floating bubble replaces the conversation transcript.
+  #board1-game .board1-log,
+  #board1-game .board1-language-note,
+  #board1-game .board1-expectation,
+  #board1-game .board1-support,
+  #board1-game .board1-progress {
+    display: none !important;
+  }
+
+  // --------------------------------------------------
+  // OPPONENT DIALOGUE
+  // --------------------------------------------------
+
+  #board1-bubble {
+    position: fixed;
+
+    transform: translate(-50%, -100%);
+
+    z-index: 10002;
+
+    width: max-content;
+    max-width: min(250px, 80vw);
+
+    padding: 10px 14px;
+
+    background: #fbf6ee;
+    color: $sumi;
+
+    border: 3px solid $shu;
+    border-radius: 14px 14px 14px 2px;
+
+    font-size: 1.1rem;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+
+    pointer-events: none;
+  }
+
+  // --------------------------------------------------
+  // CHEMISTRY HUD
+  // --------------------------------------------------
+
+  .arena-hud {
+    position: fixed;
+
+    display: flex !important;
+
+    top: calc(18px + env(safe-area-inset-top, 0px));
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: 10001;
+
+    width: min(360px, 88vw);
+
+    align-items: center;
+    justify-content: center;
+
+    pointer-events: none;
+
+    color: #fbf6ee;
+  }
+
+  #arena-chemistry-meter {
+    flex: 1;
+
+    height: 12px;
+
+    overflow: hidden;
+
+    border: 1px solid #fbf6ee;
+    border-radius: 9px;
+  }
+
+  #arena-chemistry-fill {
+    display: block;
+
+    height: 100%;
+
+    background: $shu;
+
+    transition: width 0.4s ease;
+  }
+
 }

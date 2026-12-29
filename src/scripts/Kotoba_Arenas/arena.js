@@ -1,4 +1,4 @@
-// src/scripts/kotoba/arena.js
+
 
 import * as THREE from "three";
 
@@ -293,7 +293,6 @@ function createTorii(parent) {
     red
   );
 
-  gate.position.set(0, 0, -11);
 
   parent.add(gate);
 }
@@ -346,7 +345,6 @@ function createLantern(parent, x, z) {
     wood
   );
 
-  lantern.position.set(x, 0, z);
 
   parent.add(lantern);
 }

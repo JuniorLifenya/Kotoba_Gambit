@@ -3,6 +3,7 @@ import Layout from "../layouts/Kotoba_Layout.astro";
 import "../styles/Scss/Kotoba_Gambit.scss";
 import LogoContent from "../components/LogoContent.astro";
 
+
 const phases = [
   {
     kanji: "序盤",
@@ -32,6 +33,7 @@ const phases = [
 ---
 
 <Layout title="Kotoba Gambit | Learn Japanese through conversation">
+  
 
   <div id="scroll-driver"></div>
 
@@ -148,6 +150,14 @@ const phases = [
   <!-- ===================================================
      ARENA HUD
      =================================================== -->
+
+     <div
+      id="board1-bubble"
+      class="arena-dialogue-bubble"
+      role="status"
+      aria-live="polite"
+      hidden
+    ></div>
 
     <div class="arena-hud" aria-label="Encounter status">
 
@@ -303,10 +313,12 @@ const phases = [
   </section>
 
 </Layout>
-
 <script>
-  import { mountBoard1 } from "../scripts/kotoba_Boards/board1.js";
+  import "../scripts/Kotoba_Gambit.js";
+
+  import {
+    mountBoard1
+  } from "../scripts/kotoba_Boards/board1.js";
 
   mountBoard1();
-
 </script>

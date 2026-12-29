@@ -203,6 +203,9 @@ const BOARD1_STEPS = [
 
 export function mountBoard1() {
 
+  const arenaBubble =
+  document.querySelector("#board1-bubble");
+  
   const startButton = document.querySelector("#start-board1");
   const game = document.querySelector("#board1-game");
   const closeButton = document.querySelector("#close-board1");
@@ -274,48 +277,72 @@ export function mountBoard1() {
   // CONVERSATION DISPLAY
   // --------------------------------------------------
 
-  function addBubble(speaker, japanese, english = "") {
+function addBubble(speaker, japanese, english = "") {
 
-    const bubble = document.createElement("article");
+  // Keep the conversation history in the log.
+  const bubble = document.createElement("article");
 
-    bubble.className =
-      `dialogue-bubble dialogue-bubble--${speaker}`;
+  bubble.className =
+    `dialogue-bubble dialogue-bubble--${speaker}`;
 
-    const label = document.createElement("span");
+  const label = document.createElement("span");
 
-    label.className = "dialogue-speaker";
+  label.className = "dialogue-speaker";
 
-    label.textContent =
-      speaker === "partner" ? "PARTNER" : "YOU";
+  label.textContent =
+    speaker === "partner" ? "PARTNER" : "YOU";
+
+  const japaneseText = document.createElement("p");
+
+  japaneseText.className = "dialogue-japanese";
+  japaneseText.lang = "ja";
+  japaneseText.textContent = japanese;
+
+  bubble.append(label, japaneseText);
+
+  if (english) {
+
+    const translation = document.createElement("p");
+
+    translation.className = "dialogue-translation";
+    translation.lang = "en";
+    translation.textContent = english;
+
+    bubble.append(translation);
+
+  }
+
+  log.append(bubble);
 
 
-    const japaneseText = document.createElement("p");
+  // Display the partner's dialogue above the opponent.
+  if (speaker === "partner" && arenaBubble) {
 
-    japaneseText.className = "dialogue-japanese";
-    japaneseText.lang = "ja";
-    japaneseText.textContent = japanese;
+    const japanese = document.createElement("span");
 
+    japanese.lang = "ja";
+    japanese.textContent = japaneseText.textContent;
 
-    bubble.append(label, japaneseText);
-
+    arenaBubble.replaceChildren(japanese);
 
     if (english) {
 
-      const translation = document.createElement("p");
+      const translation = document.createElement("small");
 
-      translation.className = "dialogue-translation";
       translation.lang = "en";
       translation.textContent = english;
 
-      bubble.append(translation);
+      arenaBubble.append(translation);
+
     }
 
+    arenaBubble.hidden = false;
 
-    log.append(bubble);
-
-    log.scrollTop = log.scrollHeight;
   }
 
+  log.scrollTop = log.scrollHeight;
+
+}
 
   // --------------------------------------------------
   // PROGRESS DISPLAY
@@ -686,7 +713,10 @@ function openBoard1() {
 // --------------------------------------------------
 
 function closeBoard1() {
-
+  
+    if (arenaBubble) {
+    arenaBubble.hidden = true;
+  }
   game.hidden = true;
 
   document.body.classList.remove("game-active");
