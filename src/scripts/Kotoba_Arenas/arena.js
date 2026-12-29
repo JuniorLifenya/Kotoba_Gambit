@@ -34,6 +34,24 @@ function addBox(parent, size, position, mat) {
   return mesh;
 }
 
+// ======================================================
+// 0. SURROUNDING STONE PLATFORM
+// ======================================================
+
+function createPlatform(parent) {
+
+  const platform = new THREE.Mesh(
+    new THREE.BoxGeometry(24.8, 0.55, 24.8),
+    material(COLORS.stone)
+  );
+
+  // Its upper surface is at local y = -0.205.
+  platform.position.set(0, -0.48, 0);
+
+  parent.add(platform);
+
+}
+
 
 // ======================================================
 // 1. THE PHYSICAL CHESSBOARD
@@ -234,6 +252,7 @@ function createPawn({ x, z, coat, accent, hair }) {
 function createTorii(parent) {
 
   const gate = new THREE.Group();
+  gate.position.set(0, -0.205, -11);
 
   const red = material(COLORS.red);
 
@@ -287,6 +306,7 @@ function createTorii(parent) {
 function createLantern(parent, x, z) {
 
   const lantern = new THREE.Group();
+  lantern.position.set(x, -0.205, z);
 
   const wood = material(COLORS.darkWood);
 
@@ -338,13 +358,15 @@ function createLantern(parent, x, z) {
 
 export function createArena(scene) {
 
-  const root = new THREE.Group();
+ const root = new THREE.Group();
 
-  // The board emerges slightly above the pond.
   root.position.set(0, 0.42, -14);
+
+  root.visible = false;
 
   scene.add(root);
 
+  createPlatform(root);
   createBoard(root);
   createTorii(root);
 

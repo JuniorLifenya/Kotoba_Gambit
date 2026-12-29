@@ -62,12 +62,17 @@ scene.add(keyLight, keyLight.target);
 const STATIONS = [
   { pos: V(0, 10, 96),   look: V(0, 10, -260) }, // sky, Fuji, torii
   { pos: V(6, 6, 34),    look: V(-2, -1, -6) },  // skimming the pond
-  { pos: V(0, 13.5, -13), look: V(0, -2, -14) }, // looking down: koi over the board
-  { pos: V(0, 9, 7),   look: V(0, 0.9, -14)  }   // looking down: board only
+  { pos: V(0, 13.5, -13), look: V(0, -2, -14) } // looking down: koi over the board
 ];
 const camPos = STATIONS[0].pos.clone(), camLook = STATIONS[0].look.clone();
 const tPos = camPos.clone(), tLook = camLook.clone();
 camera.position.copy(camPos);
+
+// §2B BOARD I CAMERA
+const ARENA_CAMERA = {
+  position: V(0, 9, 7),
+  lookAt: V(0, 0.9, -14)
+};
 
 // §3 SKY ─────────────────────────────────────────────────
 const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 24, 16),
@@ -200,8 +205,17 @@ const arena = createArena(scene);
 const panels = [...document.querySelectorAll('.panel')];
 let active = 0;
 const quintic = t => t < .5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2;
+
 function onScroll() {
-  const max = document.documentElement.scrollHeight - innerHeight;
+
+  if (arenaMode) return;
+
+  const max =
+    document.documentElement.scrollHeight - innerHeight;
+
+  if (max <= 0) return;
+
+
   if (max <= 0) return;
   const raw = Math.min(Math.max(scrollY / max, 0), 1) * (STATIONS.length - 1);
   const i = Math.min(Math.floor(raw), STATIONS.length - 2), t = quintic(raw - i);
@@ -210,6 +224,43 @@ function onScroll() {
   const n = t > .5 ? i + 1 : i;
   if (n !== active) { active = n; panels.forEach((p, k) => p.classList.toggle('active', k === n)); }
 }
+
+// ======================================================
+// ARENA MODE CONTROLLER
+// ======================================================
+
+let arenaMode = false;
+
+// Respond to Board I opening and closing.
+document.addEventListener(
+  "kotoba:arena-mode",
+  event => {
+
+    const requestedMode =
+      event.detail?.active === true;
+
+    // Prevent unnecessary repeated transitions.
+    if (requestedMode === arenaMode) return;
+
+    arenaMode = requestedMode;
+
+    // Show or hide the actual 3D arena.
+    arena.setVisible(arenaMode);
+
+    // Activate the corresponding CSS layout.
+    document.body.classList.toggle(
+      "arena-on",
+      arenaMode
+    );
+
+    // Restore the scroll-selected camera on exit.
+    if (!arenaMode) {
+      onScroll();
+    }
+
+  }
+);
+
 addEventListener('scroll', onScroll, { passive: true });
 document.querySelector('.cta')?.addEventListener(
   'click',
@@ -218,59 +269,102 @@ document.querySelector('.cta')?.addEventListener(
 let mx = 0, my = 0;
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
 
-// §9 LOOP + RESIZE ──────────────────────────────────────────
+// ======================================================
+// §9 LOOP — SINGLE WORLD UPDATE
+// ======================================================
+
 const clock = new THREE.Clock();
+
 function animate() {
 
   requestAnimationFrame(animate);
 
-  const dt = Math.min(clock.getDelta(), .1);
+  const dt = Math.min(clock.getDelta(), 0.1);
 
-  U.uTime.value += dt * (calm ? .25 : 1);
+  // --------------------------------------------------
+  // GLOBAL TIME
+  // --------------------------------------------------
+
+  U.uTime.value += dt * (calm ? 0.25 : 1);
 
   const T = U.uTime.value;
 
-  camPos.lerp(tPos, 1 - Math.exp(-3 * dt));
-  camLook.lerp(tLook, 1 - Math.exp(-7 * dt));
-  camera.position.set(camPos.x + mx * 1.5, camPos.y - my * .8, camPos.z);
-  camera.lookAt(camLook.x + mx * 3, camLook.y, camLook.z);
-  sky.position.copy(camera.position);
-  clouds.forEach(c => { c.position.x += c.userData.v * dt * 2; if (c.position.x > 330) c.position.x = -330; });
-  koi.forEach(k => {
-    const a = k.ph + T * k.s;
-    const dx = -k.rx * Math.sin(a), dz = k.rz * Math.cos(a);
-    k.g.position.set(k.cx + k.rx * Math.cos(a), k.y + Math.sin(T + k.ph) * .15, k.cz + k.rz * Math.sin(a));
-    k.g.rotation.y = Math.atan2(-dz, dx);
-  });
-  renderer.render(scene, camera);
+
+  // --------------------------------------------------
+  // CAMERA TARGET
+  // --------------------------------------------------
+
+  const targetPosition =
+    arenaMode
+      ? ARENA_CAMERA.position
+      : tPos;
+
+  const targetLook =
+    arenaMode
+      ? ARENA_CAMERA.lookAt
+      : tLook;
 
 
-  // Update arena characters
-  arena.update(dt, T);
+  // Smooth camera transitions.
+  camPos.lerp(
+    targetPosition,
+    1 - Math.exp(-3 * dt)
+  );
+
+  camLook.lerp(
+    targetLook,
+    1 - Math.exp(-7 * dt)
+  );
+
+
+  // --------------------------------------------------
+  // CAMERA PARALLAX
+  // --------------------------------------------------
+
+  // Keep the battle camera relatively stable.
+  const parallax = arenaMode ? 0.15 : 1;
 
   camera.position.set(
-    camPos.x + mx * 1.5,
-    camPos.y - my * 0.8,
+    camPos.x + mx * 1.5 * parallax,
+    camPos.y - my * 0.8 * parallax,
     camPos.z
   );
 
   camera.lookAt(
-    camLook.x + mx * 3,
+    camLook.x + mx * 3 * parallax,
     camLook.y,
     camLook.z
   );
 
+
+  // --------------------------------------------------
+  // SKY
+  // --------------------------------------------------
+
   sky.position.copy(camera.position);
 
+
+  // --------------------------------------------------
+  // CLOUDS
+  // --------------------------------------------------
+
   clouds.forEach(c => {
+
     c.position.x += c.userData.v * dt * 2;
 
     if (c.position.x > 330) {
       c.position.x = -330;
     }
+
   });
 
+
+  // --------------------------------------------------
+  // KOI
+  // --------------------------------------------------
+
   koi.forEach(k => {
+
     const a = k.ph + T * k.s;
 
     const dx = -k.rx * Math.sin(a);
@@ -283,17 +377,21 @@ function animate() {
     );
 
     k.g.rotation.y = Math.atan2(-dz, dx);
+
   });
 
-  renderer.render(scene, camera);
-}
 
-function resize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
-  camera.fov = innerWidth < 768 ? 75 : 60;
-  camera.updateProjectionMatrix();
-  PU.uPx.value = innerHeight * dpr / (2 * Math.tan(camera.fov * Math.PI / 360));
+  // --------------------------------------------------
+  // ARENA
+  // --------------------------------------------------
+
+  arena.update(dt, T);
+
+
+  // --------------------------------------------------
+  // ONE RENDER PER FRAME
+  // --------------------------------------------------
+
+  renderer.render(scene, camera);
+
 }
-addEventListener('resize', resize);
-resize(); onScroll(); animate();

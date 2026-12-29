@@ -40,7 +40,7 @@ const phases = [
       Picture="/Pictures/Daniel_Sensei1.png"
       h1="Daniel_Junior"
       subtitle="PROJECTS"
-      link="https://juniordaniel01.com/"
+      link="/"
     />
   </header>
 
@@ -145,6 +145,32 @@ const phases = [
     aria-labelledby="board1-title"
     hidden
   >
+  <!-- ===================================================
+     ARENA HUD
+     =================================================== -->
+
+    <div class="arena-hud" aria-label="Encounter status">
+
+      <span>縁 CHEMISTRY</span>
+
+      <div
+        class="arena-hud-track"
+        role="meter"
+        aria-label="Conversation chemistry"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="50"
+        id="arena-chemistry-meter"
+      >
+        <i
+          id="arena-chemistry-fill"
+          style="width: 50%"
+        ></i>
+      </div>
+
+      <time id="arena-time">03:00</time>
+
+    </div>
 
     <div class="board1-shell">
 
@@ -279,7 +305,8 @@ const phases = [
 </Layout>
 
 <script>
-  // import { mountBoard1 } from "../scripts/kotoba/board1.js";
+  import { mountBoard1 } from "../scripts/kotoba_Boards/board1.js";
 
-  // mountBoard1();
+  mountBoard1();
+
 </script>

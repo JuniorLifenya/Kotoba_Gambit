@@ -646,32 +646,57 @@ export function mountBoard1() {
   }
 
 
-  // --------------------------------------------------
-  // OPEN AND CLOSE GAME
-  // --------------------------------------------------
+ // --------------------------------------------------
+// ARENA TRANSITION
+// --------------------------------------------------
 
-  function openBoard1() {
+function setArenaMode(active) {
 
-    resetBoard1();
+  document.dispatchEvent(
+    new CustomEvent("kotoba:arena-mode", {
+      detail: { active }
+    })
+  );
 
-    game.hidden = false;
-
-    document.body.classList.add("game-active");
-
-    closeButton.focus();
-
-  }
+}
 
 
-  function closeBoard1() {
+// --------------------------------------------------
+// OPEN BOARD I
+// --------------------------------------------------
 
-    game.hidden = true;
+function openBoard1() {
 
-    document.body.classList.remove("game-active");
+  resetBoard1();
 
-    startButton.focus();
+  game.hidden = false;
 
-  }
+  document.body.classList.add("game-active");
+
+  // Notify the Three.js world.
+  setArenaMode(true);
+
+  closeButton.focus();
+
+}
+
+
+// --------------------------------------------------
+// CLOSE BOARD I
+// --------------------------------------------------
+
+function closeBoard1() {
+
+  game.hidden = true;
+
+  document.body.classList.remove("game-active");
+
+  // Restore the introductory environment.
+  setArenaMode(false);
+
+  startButton.focus();
+
+}
 
 
   // EVENT LISTENERS

@@ -5,27 +5,25 @@ body.arena-on {
   .panel,
   header { visibility: hidden; }
 
-  .arena-hud {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    position: fixed;
-    top: calc(12px + env(safe-area-inset-top, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10001;
-    width: min(520px, 94vw);
-    padding: 8px 16px;
-    background: #fffaf4;
-    border: 3px solid #1d1a2b;
-    border-radius: 10px;
-    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+.arena-hud {
+  display: none;
 
-    div { flex: 1; height: 14px; overflow: hidden; background: #ddd6cc; border-radius: 9px; }
-    i { display: block; height: 100%; background: #d8402a; transition: width 0.4s ease; }
+  span,
+  time {
+    white-space: nowrap;
   }
+
+  time {
+    font-variant-numeric: tabular-nums;
+    min-width: 48px;
+    text-align: right;
+  }
+
+  .arena-hud-track {
+    flex: 1;
+    min-width: 60px;
+  }
+}
 
   .board1-overlay {
     place-items: end center;
