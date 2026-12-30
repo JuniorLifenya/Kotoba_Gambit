@@ -1,0 +1,82 @@
+---
+// Board I on its own page, using your Gambit styles and your board1.js
+import "../styles/Scss/Kotoba_Gambit.scss";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" />
+  <title>Kotoba Gambit | Board I</title>
+</head>
+<body class="arena-on">
+  <canvas id="Kotoba_bg"></canvas>
+  <button id="start-board1" type="button" hidden></button>
+
+  <section id="board1-game" class="board1-overlay" aria-labelledby="board1-title" hidden>
+    <div id="board1-bubble" role="status" hidden></div>
+    <div class="arena-hud" style="gap:10px">
+      <span>縁</span>
+      <div id="arena-chemistry-meter"><i id="arena-chemistry-fill" style="width:50%"></i></div>
+      <time id="arena-time">3:00</time>
+    </div>
+
+    <div class="board1-shell">
+      <div class="board1-header">
+        <div><span class="board1-eyebrow">序盤 · OPENING</span><h2 id="board1-title">Your first encounter</h2></div>
+        <button id="close-board1" class="board1-close" type="button" aria-label="Exit Board I">x</button>
+      </div>
+      <div class="board1-progress" id="board1-progress">
+        <span id="board1-progress-text"></span> <span id="board1-progress-percent"></span>
+        <div id="board1-progress-fill"></div>
+      </div>
+      <div id="board1-log" class="board1-log"></div>
+      <aside class="board1-language-note"><h3 id="board1-note-title"></h3><p id="board1-note-text"></p></aside>
+      <form id="board1-form">
+        <div id="board1-builder"></div>
+        <div class="board1-preview"><p id="board1-preview" lang="ja"></p></div>
+        <button id="board1-submit" class="board1-submit" type="submit" disabled>Make your move</button>
+      </form>
+      <section id="board1-complete" class="board1-complete" hidden>
+        <h2>Opening complete.</h2>
+        <a class="cta" href="/Kotoba_Intro#sensei">Meet your sensei</a>
+        <button id="board1-restart" class="board1-submit" type="button">Play again</button>
+      </section>
+    </div>
+  </section>
+
+  <script>
+    import { createWorld } from "../scripts/Kotoba_world.js";
+    import { mountBoard1 } from "../scripts/kotoba_Boards/board1.js";
+
+    const $ = id => document.getElementById(id);
+    const bubble = $("board1-bubble");
+    const log = $("board1-log");
+    createWorld($("Kotoba_bg"), bubble).go("demo");
+
+    // Keep the reaction and the next question in the bubble together; each move raises 縁
+    new MutationObserver(records => {
+      const said = records.flatMap(r => [...r.addedNodes]).filter(n => n.matches?.(".dialogue-bubble--partner"));
+      if (said.length) bubble.replaceChildren(...said.flatMap(n => [...n.querySelectorAll("p")].map(p => p.cloneNode(true))));
+      const moves = log.querySelectorAll(".dialogue-bubble--learner").length;
+      $("arena-chemistry-fill").style.width = `${50 + moves * 10}%`;
+    }).observe(log, { childList: true });
+
+    let left = 180;
+    setInterval(() => {
+      left = Math.max(0, left - 1);
+      $("arena-time").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    }, 1000);
+    $("board1-restart").addEventListener("click", () => { left = 180; });
+
+    // Closing the board goes back to your main world
+    document.addEventListener("kotoba:arena-mode", e => {
+      if (!e.detail.active) location.href = "/Kotoba_Gambit";
+    });
+
+    mountBoard1();
+    $("start-board1").click();
+  </script>
+</body>
+</html>

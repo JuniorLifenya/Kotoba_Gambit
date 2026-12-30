@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kotoba Gambit: the gate</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap">
+<style is:global>
+:root{color-scheme:light;--paper:#fbf6ee;--ink:#1d1a2b;--soft:#5d5771;--shu:#d8402a;--moon:#f6efe6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#231e3a;--ink:#f6efe6;--soft:#bbb4d0}}
+:root[data-theme=dark]{color-scheme:dark;--paper:#231e3a;--ink:#f6efe6;--soft:#bbb4d0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#141127;color:var(--moon);font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;height:100vh;overflow:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%}
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:14px 16px}
+a{color:var(--moon);text-decoration:none}
+nav{display:flex;gap:16px}
+#meter{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(360px,88vw);display:flex;gap:10px;align-items:center;font-weight:700}
+#meter div{flex:1;height:12px;border:1px solid var(--moon);border-radius:9px;overflow:hidden}
+#meter i{display:block;height:100%;background:var(--shu);transition:width .4s}
+#bubble{position:fixed;transform:translate(-50%,-100%);width:max-content;max-width:250px;padding:10px 14px;background:var(--paper);color:var(--ink);border:3px solid var(--shu);border-radius:14px 14px 14px 2px;font-size:1.1rem}
+#bubble small{display:block;font-size:.8rem;color:var(--soft)}
+#ui{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(760px,94vw);max-height:46vh;overflow:auto;padding:16px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;text-align:center}
+[data-scene=welcome] #ui{background:none;border:0;color:var(--moon);bottom:6vh;max-height:none;text-shadow:0 2px 12px #000}
+h1{font-size:clamp(3.5rem,14vw,6.5rem);line-height:1.2;letter-spacing:.15em}
+button,.btn{display:inline-block;font:inherit;font-weight:700;padding:9px 16px;border:2px solid currentColor;border-radius:8px;background:none;color:inherit;cursor:pointer;margin:8px 4px 0}
+.go{background:var(--shu);border-color:var(--shu);color:#fff}
+:focus-visible{outline:3px solid #2bb8b0;outline-offset:2px}
+.say{font-size:1.5rem;min-height:2.5rem;border-bottom:2px dashed var(--shu)}
+.cols{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.cols div{flex:1 1 180px;padding:10px;border:1px solid var(--soft);border-radius:8px}
+.cols b{display:block;font-size:1.15rem}
+[hidden]{display:none!important}
+@media (max-width:520px){#meter{top:calc(92px + env(safe-area-inset-top,0px))}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header>
+  <a href="#">言 Kotoba Gambit</a>
+  <nav><a href="#demo">Demo</a><a href="#sensei">Sensei</a><a href="#modes">Modes</a><a id="home" data-out>Projects</a></nav>
+</header>
+<div id="meter" hidden><span>縁</span><div><i></i></div><span id="bond"></span></div>
+<div id="bubble" aria-live="polite" hidden></div>
+<main id="ui"></main>
+<script>
+  import "../scripts/Kotoba_Intro.js";
+</script>
+</body>
+</html>
